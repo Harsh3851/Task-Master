@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+package-lock.json
+# GitHub Pages build output at the repo root
+/index.html
+/assets
+/404.html
+docs/*.png

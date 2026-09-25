@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# build output (the GitHub Pages build at the repo root IS committed)
+server/dist/
+client/dist/
+*.tsbuildinfo
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# caches and logs
+.cache/
+.vite/
+coverage/
+*.log
+npm-debug.log*
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

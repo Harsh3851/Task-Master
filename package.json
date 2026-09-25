@@ -1,0 +1,40 @@
+{
+  "name": "task-master",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Task Master - team task and project management (MERN + TypeScript)",
+  "license": "MIT",
+  "author": "Harsh Shukla",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w server\" \"npm run dev:api -w client\"",
+    "dev:demo": "npm run dev -w client",
+    "build": "npm run build -w server && npm run build -w client",
+    "build:pages": "node scripts/build-pages.mjs",
+    "seed": "npm run seed -w server",
+    "test": "npm run test -w shared && npm run test -w server && npm run test -w client",
+    "lint": "eslint . --max-warnings=0 && npm run typecheck && prettier --check .",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w client",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.40.0"
+  },
+  "type": "module"
+}

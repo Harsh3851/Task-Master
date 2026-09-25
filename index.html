@@ -1,175 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Master — Dashboard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
-        body{display:flex;height:100vh;background:#ecf0f1}
-
-        /* Sidebar */
-        .sidebar{width:180px;background:#2c3e6b;color:#fff;display:flex;flex-direction:column;flex-shrink:0}
-        .sidebar-brand{padding:18px 16px;background:#1a2744;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
-        .sidebar-brand i{font-size:20px;color:#4fc3f7}
-        .sidebar nav{display:flex;flex-direction:column;padding-top:8px}
-        .nav-label{font-size:10px;color:#8e99a4;padding:12px 16px 4px;text-transform:uppercase;letter-spacing:.08em}
-        .nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:13px;cursor:pointer;transition:.2s;border-left:3px solid transparent}
-        .nav-item:hover,.nav-item.active{background:rgba(255,255,255,.08);border-left-color:#4fc3f7}
-        .nav-item i{width:18px;text-align:center;font-size:13px;color:#8ec5fc}
-
-        /* Top bar */
-        .main{flex:1;display:flex;flex-direction:column;overflow:auto}
-        .topbar{background:#3a5998;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 24px}
-        .topbar-left{display:flex;align-items:center;gap:16px}
-        .topbar-left .hamburger{font-size:18px;cursor:pointer}
-        .btn-create{background:#27ae60;color:#fff;border:none;padding:8px 18px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
-        .btn-create:hover{background:#219a52}
-        .topbar-right{display:flex;align-items:center;gap:10px;font-size:13px}
-        .topbar-right img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#ccc}
-
-        /* Content */
-        .content{padding:24px;flex:1}
-        .page-title{font-size:22px;font-weight:700;color:#2c3e50;margin-bottom:4px}
-        .page-title span{font-weight:400;color:#7f8c8d;font-size:15px}
-        .section-label{font-size:13px;color:#555;margin:18px 0 12px;display:flex;align-items:center;gap:6px}
-        .section-label i{color:#f39c12}
-
-        /* Stat cards */
-        .stat-row{display:flex;gap:16px;margin-bottom:20px}
-        .stat-card{flex:1;background:#fff;border-radius:8px;padding:20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-        .stat-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
-        .stat-icon.blue{background:#3498db}
-        .stat-icon.yellow{background:#f1c40f}
-        .stat-icon.red{background:#e74c3c}
-        .stat-icon.orange{background:#e67e22}
-        .stat-num{font-size:32px;font-weight:700;color:#2c3e50}
-        .stat-label{font-size:12px;color:#999;margin-top:2px}
-
-        /* Tabs */
-        .tabs{display:flex;gap:0;border-bottom:2px solid #e0e0e0;margin-bottom:16px}
-        .tab{padding:10px 18px;font-size:13px;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s}
-        .tab:hover,.tab.active{color:#2c3e50;border-bottom-color:#3498db}
-
-        /* Table */
-        .task-table{width:100%;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-        .task-table table{width:100%;border-collapse:collapse}
-        .task-table th{text-align:left;padding:12px 14px;font-size:12px;color:#555;font-weight:600;border-bottom:1px solid #eee;background:#f9f9f9}
-        .task-table td{padding:10px 14px;font-size:13px;color:#333;border-bottom:1px solid #f2f2f2;vertical-align:middle}
-        .task-table tr:hover{background:#f7faff}
-        .task-id{color:#3498db;font-weight:600;cursor:pointer}
-        .task-actions{display:flex;gap:6px}
-        .task-actions i{font-size:13px;cursor:pointer;color:#999;transition:.2s}
-        .task-actions i:hover{color:#3498db}
-        .priority-icon{font-size:18px}
-        .badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600;color:#fff}
-        .badge-open{background:#3498db}
-        .badge-hold{background:#f39c12}
-        .badge-progress{background:#9b59b6}
-        .badge-overdue{background:#e74c3c;font-size:10px;margin-left:4px}
-        .badge-due{background:#27ae60;font-size:10px;margin-left:4px}
-        .time-ago{color:#999;font-size:12px}
-
-        /* Right panel */
-        .content-wrapper{display:flex;gap:20px}
-        .content-main{flex:1}
-        .stats-panel{width:260px;background:#fff;border-radius:8px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);height:fit-content}
-        .stats-panel h4{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:6px}
-        .stats-panel h4 i{color:#888}
-        .donut-wrapper{display:flex;justify-content:center;margin-bottom:18px;position:relative}
-        .donut-wrapper canvas{width:140px!important;height:140px!important}
-        .donut-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
-        .donut-label .num{font-size:24px;font-weight:700;color:#2c3e50}
-        .donut-label .txt{font-size:10px;color:#888}
-        .stat-list{display:flex;flex-direction:column;gap:8px}
-        .stat-list-item{display:flex;justify-content:space-between;font-size:13px;color:#555}
-        .stat-list-item .val{font-weight:700}
-        .val.green{color:#27ae60}.val.blue{color:#3498db}.val.purple{color:#9b59b6}.val.orange{color:#f39c12}.val.gray{color:#bbb}.val.red{color:#e74c3c}
-    </style>
-</head>
-<body>
-    <div class="sidebar">
-        <div class="sidebar-brand"><i class="fas fa-tasks"></i> Task Tracker</div>
-        <div class="nav-label">Navigation</div>
-        <nav>
-            <div class="nav-item active"><i class="fas fa-home"></i> Home</div>
-            <div class="nav-item"><i class="fas fa-list"></i> All Tasks</div>
-            <div class="nav-item"><i class="fas fa-user-times"></i> Unassigned</div>
-            <div class="nav-item"><i class="fas fa-user-check"></i> Assigned To Me</div>
-            <div class="nav-item"><i class="fas fa-exclamation-circle"></i> Overdue</div>
-            <div class="nav-item"><i class="fas fa-calendar-day"></i> Due Today</div>
-            <div class="nav-item"><i class="fas fa-calendar-week"></i> Due This Week</div>
-            <div class="nav-item"><i class="fas fa-cog"></i> Settings</div>
-        </nav>
-    </div>
-    <div class="main">
-        <div class="topbar">
-            <div class="topbar-left">
-                <i class="fas fa-bars hamburger"></i>
-                <button class="btn-create"><i class="fas fa-plus"></i> Create new Task</button>
-            </div>
-            <div class="topbar-right">
-                <span>Hello, Harsh Shukla</span>
-                <img src="https://ui-avatars.com/api/?name=HS&background=4fc3f7&color=fff" alt="avatar">
-            </div>
-        </div>
-        <div class="content">
-            <div class="page-title">Task Management (Pro) <span>Global Dashboard</span></div>
-            <div class="section-label"><i class="fas fa-chart-pie"></i> Task Dashboard</div>
-            <div class="stat-row">
-                <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-clipboard-list"></i></div><div><div class="stat-num">8</div><div class="stat-label">All Tasks</div></div></div>
-                <div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-clock"></i></div><div><div class="stat-num">6</div><div class="stat-label">Incomplete</div></div></div>
-                <div class="stat-card"><div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div><div><div class="stat-num">2</div><div class="stat-label">Overdue</div></div></div>
-                <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-bell"></i></div><div><div class="stat-num">2</div><div class="stat-label">Due Today</div></div></div>
-            </div>
-            <div class="section-label"><i class="fas fa-list-alt"></i> Latest Tasks</div>
-            <div class="content-wrapper">
-                <div class="content-main">
-                    <div class="tabs">
-                        <div class="tab">Assigned To(Me) (0)</div>
-                        <div class="tab active">Incomplete (6)</div>
-                        <div class="tab">Overdue (2)</div>
-                        <div class="tab">Due Today (2)</div>
-                        <div class="tab">Due This Week (4)</div>
-                        <div class="tab">Completed (2)</div>
-                    </div>
-                    <div class="task-table">
-                        <table>
-                            <thead><tr><th>Print/Edit/Delete</th><th>Task ID</th><th>Title</th><th>Priority</th><th>Task Status</th><th>Due Date</th><th>Modified</th></tr></thead>
-                            <tbody>
-                                <tr><td class="task-actions"><i class="fas fa-print"></i><i class="fas fa-edit"></i><i class="fas fa-trash"></i></td><td class="task-id">#TASK6</td><td>Create new SharePoint document library add-in testing team.</td><td><i class="fas fa-circle priority-icon" style="color:#f39c12"></i></td><td><span class="badge badge-hold">On Hold</span></td><td>10/5/2018</td><td class="time-ago"><i class="far fa-clock"></i> About a minute ago</td></tr>
-                                <tr><td class="task-actions"><i class="fas fa-print"></i><i class="fas fa-edit"></i><i class="fas fa-trash"></i></td><td class="task-id">#TASK8</td><td>Create new Azure AD groups.</td><td><i class="fas fa-circle priority-icon" style="color:#f39c12"></i></td><td><span class="badge badge-open">Open</span></td><td>9/27/2018 <span class="badge badge-overdue">Overdue</span></td><td class="time-ago"><i class="far fa-clock"></i> 5 minutes ago</td></tr>
-                                <tr><td class="task-actions"><i class="fas fa-print"></i><i class="fas fa-edit"></i><i class="fas fa-trash"></i></td><td class="task-id">#TASK7</td><td>Increase AZURE Web App database size</td><td><i class="fas fa-circle priority-icon" style="color:#f39c12"></i></td><td><span class="badge badge-open">Open</span></td><td>9/30/2018 <span class="badge badge-due">Due Today</span></td><td class="time-ago"><i class="far fa-clock"></i> 14 minutes ago</td></tr>
-                                <tr><td class="task-actions"><i class="fas fa-print"></i><i class="fas fa-edit"></i><i class="fas fa-trash"></i></td><td class="task-id">#TASK5</td><td>Deploy Finance application database upgrade</td><td><i class="fas fa-circle priority-icon" style="color:#f39c12"></i></td><td><span class="badge badge-open">Open</span></td><td>10/3/2018</td><td class="time-ago"><i class="far fa-clock"></i> 16 minutes ago</td></tr>
-                                <tr><td class="task-actions"><i class="fas fa-print"></i><i class="fas fa-edit"></i><i class="fas fa-trash"></i></td><td class="task-id">#TASK4</td><td>Create new AZURE function for HR database</td><td><i class="fas fa-circle priority-icon" style="color:#f39c12"></i></td><td><span class="badge badge-open">Open</span></td><td>9/30/2018 <span class="badge badge-due">Due Today</span></td><td class="time-ago"><i class="far fa-clock"></i> 17 minutes ago</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="stats-panel">
-                    <h4><i class="fas fa-cog"></i> Task Statistics</h4>
-                    <div class="donut-wrapper">
-                        <canvas id="donut"></canvas>
-                        <div class="donut-label"><div class="num">4</div><div class="txt">Open Tasks</div></div>
-                    </div>
-                    <div class="stat-list">
-                        <div class="stat-list-item"><span>Open</span><span class="val green">4</span></div>
-                        <div class="stat-list-item"><span>In Progress</span><span class="val blue">1</span></div>
-                        <div class="stat-list-item"><span>Completed</span><span class="val purple">2</span></div>
-                        <div class="stat-list-item"><span>On Hold</span><span class="val orange">1</span></div>
-                        <div class="stat-list-item"><span>Cancelled</span><span class="val gray">0</span></div>
-                        <div class="stat-list-item"><span>Active</span><span class="val red">75%</span></div>
-                        <div class="stat-list-item"><span>Closed</span><span class="val red">25%</span></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Task Master - team task and project management with Kanban boards, filters, dashboards and activity history."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Task Master</title>
     <script>
-        new Chart(document.getElementById('donut'),{type:'doughnut',data:{labels:['Open','In Progress','Completed','On Hold'],datasets:[{data:[4,1,2,1],backgroundColor:['#27ae60','#3498db','#9b59b6','#f39c12'],borderWidth:2,borderColor:'#fff'}]},options:{cutout:'65%',plugins:{legend:{display:false}},responsive:false}});
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem('tm-theme');
+        var dark =
+          t === 'dark' ||
+          ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
     </script>
-</body>
+    <script type="module" crossorigin src="/Task-Master/assets/index-BfO8Zx52.js"></script>
+    <link rel="modulepreload" crossorigin href="/Task-Master/assets/data-6WVvYOVm.js">
+    <link rel="modulepreload" crossorigin href="/Task-Master/assets/react-BgGSZfLA.js">
+    <link rel="modulepreload" crossorigin href="/Task-Master/assets/ui-CqI0dz-x.js">
+    <link rel="modulepreload" crossorigin href="/Task-Master/assets/markdown-o_RMowQK.js">
+    <link rel="modulepreload" crossorigin href="/Task-Master/assets/dnd-zNaZi71L.js">
+    <link rel="stylesheet" crossorigin href="/Task-Master/assets/index-BdkVZflv.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Task Master needs JavaScript enabled.</noscript>
+  </body>
 </html>

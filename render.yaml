@@ -1,0 +1,44 @@
+# Render Blueprint for the Task Master API (free web service).
+# Render -> New -> Blueprint -> select this repository.
+# MONGODB_URI and CORS_ORIGIN are prompted for on first deploy (sync: false).
+services:
+  - type: web
+    name: task-master-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: .
+    buildCommand: npm ci --include=dev && npm run build -w server
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20
+      # Skip downloading the test-only in-memory MongoDB binary during install.
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: 1
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN_TTL
+        value: 15m
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: 7
+      # GitHub Pages and Render are different sites, so the refresh cookie
+      # must be SameSite=None; Secure to be sent on cross-site requests.
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: COOKIE_SECURE
+        value: true
+      - key: SEED_DEMO_ON_START
+        value: true
+      - key: LOG_LEVEL
+        value: info
